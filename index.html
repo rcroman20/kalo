@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalo</title>
+<meta name="description" content="Kalo: calorías, macros, peso y gym.">
+<meta name="theme-color" content="#13201A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--board:#13201A;--ink:#EAF2EC;--mu:#9DB2A4;--line:#2B3B32;--hi:#5CC593}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--board);color:var(--ink);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom))}
+.logo{width:96px;height:96px;border-radius:24px}
+h1{font-size:40px;letter-spacing:-.5px;margin:18px 0 4px}
+p{color:var(--mu);margin:0 0 22px;line-height:1.5;max-width:34ch}
+.btn{display:inline-block;border:0;border-radius:14px;background:var(--hi);color:var(--board);font-weight:800;font-size:17px;padding:15px 28px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+.how{display:none;margin-top:26px;border-top:1px solid var(--line);padding-top:20px;max-width:340px;text-align:left}
+.how.on{display:block}
+.how h2{font-size:16px;margin:0 0 10px}
+.how ol{margin:0;padding-left:20px;color:var(--mu);line-height:1.7}
+.how b{color:var(--ink)}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--hi);animation:g 0.8s linear infinite;margin:6px auto 0;display:none}
+.standalone .spin{display:block}
+.standalone #acciones{display:none}
+@keyframes g{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="icons/icon-192.png" alt="">
+<h1>Kalo</h1>
+<p id="msg">Tus calorías, macros, peso y gym.</p>
+<div class="spin" aria-hidden="true"></div>
+<div id="acciones">
+<a class="btn" id="abrir" href="#">Abrir Kalo</a><br>
+<button class="btn ghost" id="instalar" hidden>Instalar en este celular</button>
+<div class="how" id="how-ios">
+<h2>Instalar en iPhone</h2>
+<ol>
+<li>Abre esta página en <b>Safari</b>.</li>
+<li>Toca <b>Compartir</b> (el cuadro con la flecha).</li>
+<li>Elige <b>Agregar a pantalla de inicio</b> y toca <b>Agregar</b>.</li>
+</ol>
+</div>
+<div class="how" id="how-android">
+<h2>Instalar en Android</h2>
+<ol>
+<li>Abre esta página en <b>Chrome</b>.</li>
+<li>Toca el menú <b>⋮</b> y elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li>
+</ol>
+</div>
+</div>
+</main>
+<script>
+var KALO = 'https://script.google.com/macros/s/AKfycbzltFJoIyRcZsAvlbnOxYYFAQuQlR5B1nDsk8dOqrlR-LFXUHdljx_hsi-l0UOFbFXA/exec';
+document.getElementById('abrir').href = KALO;
+
+var instalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+var ua = navigator.userAgent;
+var esIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var esAndroid = /Android/.test(ua);
+
+if (instalada) {
+// Abierta desde el icono: entra directo a Kalo
+document.body.classList.add('standalone');
+document.getElementById('msg').textContent = 'Abriendo Kalo…';
+if (navigator.onLine === false) {
+document.getElementById('msg').textContent = 'Sin conexión. Kalo necesita internet para cargar tus datos.';
+document.querySelector('.spin').style.display = 'none';
+} else {
+setTimeout(function () { location.replace(KALO); }, 350);
+}
+} else if (esIOS) {
+document.getElementById('how-ios').classList.add('on');
+} else if (esAndroid) {
+document.getElementById('how-android').classList.add('on');
+}
+
+// Boton de instalacion directa (Chrome en Android y computador)
+var aviso = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+e.preventDefault(); aviso = e;
+var b = document.getElementById('instalar'); b.hidden = false;
+document.getElementById('how-android').classList.remove('on');
+});
+document.getElementById('instalar').addEventListener('click', function () {
+if (!aviso) return;
+aviso.prompt();
+aviso.userChoice.then(function () { aviso = null; document.getElementById('instalar').hidden = true; });
+});
+
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
